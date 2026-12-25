@@ -7,7 +7,7 @@ asuka turns a printed book into a file with nothing but a camera. Point your pho
 ## Status
 
 > [!WARNING]
-> asuka is just starting: it opens an empty window and scans nothing yet.
+> asuka is a prototype: it scans books with the camera and makes PDFs, on Linux only. Phones and EPUB come next.
 
 [ROADMAP.md](ROADMAP.md) lists what comes next, open questions included.
 
@@ -28,7 +28,7 @@ asuka is made for phones first, and runs on the desktop too.
 nix build .#asuka
 ```
 
-CMake works too, as long as you have Qt 6.8 or later and a C++20 compiler:
+CMake works too, as long as you have Qt 6.8 or later, OpenCV 4 and a C++20 compiler:
 
 ```sh
 cmake -B build -G Ninja
