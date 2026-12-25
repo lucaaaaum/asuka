@@ -1,0 +1,90 @@
+# Roadmap
+
+## Foundations
+
+### Releases
+
+- [x] Release branches (`release/vX.Y.Z`, `hotfix/vX.Y.Z`) into `main`, the branch name being the version.
+- [x] Nix flake with the Qt dev shell and the `asuka` package.
+- [x] CI on every PR: `nix build` on `x86_64-linux` and `aarch64-linux`, tests included.
+- [x] Release rules check on PRs into `main` and `support/vN`.
+- [x] Release workflow: version tag and release notes on merge.
+- [ ] Android package (APK) attached to each release.
+- [ ] Desktop packages attached to each release.
+
+### Tests
+
+- [ ] At least 90% code coverage, required by CI on every pull request and before every release.
+- [ ] Recorded camera feeds as test data, so scanning is tested without a camera.
+
+### Program
+
+- [x] A window, on Qt Quick.
+- [ ] DDD layers (`domain`, `application`, `infra`), with the interface apart from them.
+- [ ] Interface in Portuguese and English, following the system's language.
+
+### Platforms
+
+- [ ] Android.
+- [ ] Android dev shell in the flake.
+- [ ] iOS.
+- [x] Linux.
+- [ ] Windows.
+- [ ] macOS.
+- [ ] Decide: where Qt for Android comes from in the dev shell.
+- [ ] Decide: the oldest Android and iOS versions supported.
+
+## Scanning
+
+### Camera
+
+- [ ] Live feed of the camera.
+- [ ] Camera permission, asked for when the first book is started.
+- [ ] Choice of camera, the back one by default.
+- [ ] Flashlight.
+- [ ] Screen kept on while scanning.
+
+### Pages
+
+- [ ] Page found in the live feed, with its outline drawn over it.
+- [ ] Page scanned on its own once it is still and in focus.
+- [ ] Turned page detected, so no page is scanned twice.
+- [ ] Sound and vibration when a page is scanned.
+- [ ] Setting: a button to scan each page instead.
+- [ ] Two facing pages scanned at once and split.
+- [ ] Decide: the library that finds the pages (OpenCV or another).
+- [ ] Decide: scanned pages taken from the live feed's frames or from a full-resolution photo.
+
+### Image
+
+- [ ] Perspective corrected and page cropped.
+- [ ] Curvature of the open book flattened.
+- [ ] Shadows removed and contrast evened out.
+- [ ] Fingers holding the page removed.
+- [ ] Setting: color, grayscale or black and white.
+
+## Books
+
+- [ ] Book in progress kept on the device, page by page, so closing the app loses nothing.
+- [ ] List of the books scanned.
+- [ ] Title, author and language of a book.
+- [ ] Review of the pages: reorder, delete, rotate, adjust the crop and scan again.
+- [ ] Warning about pages that seem to be missing or blurred.
+- [ ] Decide: how a book is stored on the device.
+
+## Export
+
+### PDF
+
+- [ ] PDF with one image per page, in the book's order.
+- [ ] Title, author and language in the PDF's metadata.
+- [ ] Setting: quality of the images.
+- [ ] Saving and sharing through the system's own dialogs.
+
+### EPUB
+
+- [ ] Conversion of the PDF into an EPUB through autran.
+- [ ] Progress of the conversion, and canceling it.
+- [ ] Language and author of the book passed on to autran.
+- [ ] A way for other programs to run autran without its terminal interface, in autran.
+- [ ] Decide: how autran runs on a phone, where Poppler, Tesseract and ImageMagick are not installed (on a server, on a computer in the same network or built into the app).
