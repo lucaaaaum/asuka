@@ -3,6 +3,7 @@
   stdenv,
   cmake,
   ninja,
+  opencv,
   qt6,
   src,
   ...
@@ -14,11 +15,14 @@ stdenv.mkDerivation rec {
   nativeBuildInputs = [
     cmake
     ninja
+    qt6.qttools
     qt6.wrapQtAppsHook
   ];
   buildInputs = [
+    opencv
     qt6.qtbase
     qt6.qtdeclarative
+    qt6.qtmultimedia
   ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [ qt6.qtwayland ];
   cmakeFlags = [ (lib.cmakeFeature "ASUKA_VERSION" version) ];
