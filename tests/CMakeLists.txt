@@ -1,8 +1,20 @@
-find_package(Qt6 6.8 REQUIRED COMPONENTS QuickTest)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Test)
 
-qt_add_executable(qml_tests main.cpp)
-target_link_libraries(qml_tests PRIVATE Qt6::QuickTest)
-target_compile_definitions(qml_tests PRIVATE
-  QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
-)
-add_test(NAME qml_tests COMMAND qml_tests)
+function(asuka_test layer name)
+  qt_add_executable(${name} ${layer}/${name}.cpp support/books.h support/fakes.h)
+  target_include_directories(${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+  target_link_libraries(${name} PRIVATE ${ARGN} Qt6::Test)
+  add_test(NAME ${name} COMMAND ${name})
+endfunction()
+
+asuka_test(domain tst_document asuka_domain)
+asuka_test(domain tst_pagetext asuka_domain)
+asuka_test(domain tst_pagetracker asuka_domain)
+asuka_test(application tst_finishdocument asuka_application)
+asuka_test(application tst_scansession asuka_application)
+asuka_test(infra tst_filedocumentrepository asuka_infra)
+asuka_test(infra tst_filescansettingsrepository asuka_infra)
+asuka_test(infra tst_opencvpageimaging asuka_infra)
+asuka_test(infra tst_qtpdfwriter asuka_infra)
+asuka_test(infra tst_tesseracttextreader asuka_infra)
+asuka_test(ui tst_screens asuka_infra asuka_ui asuka_uiplugin)

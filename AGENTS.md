@@ -4,7 +4,7 @@ This file provides guidance to coding agents working with code in this repositor
 
 ## Project
 
-asuka is a book scanner written in C++ and Qt Quick (QML), multiplatform and made for phones first. The camera stays in live feed while the user turns the pages of a printed book; asuka scans each page and puts them together as a PDF, which [autran](https://github.com/lucaaaaum/autran) can convert into an EPUB. Most of this is not built yet: [ARCHITECTURE.md](ARCHITECTURE.md) tells what is.
+asuka is a book scanner written in C++ and Qt Quick (QML), multiplatform and made for phones first. The camera stays in live feed while the user turns the pages of a printed book; asuka scans each page and puts them together as a PDF, which [autran](https://github.com/lucaaaaum/autran) can convert into an EPUB. [ARCHITECTURE.md](ARCHITECTURE.md) tells what is already built.
 
 Every behavior a user could reasonably want another way is configurable, but ships with a default good enough that an ordinary user never has to touch it. When a behavior is decided, pick that default first, and add the setting that changes it to the roadmap when it is not built at once.
 
@@ -23,7 +23,7 @@ This file holds what applies to every change. The rest lives in an `AGENTS.md` i
 
 | File | What it holds |
 |---|---|
-| `src/AGENTS.md` | The program: the layers, and what goes in C++ and what in QML. |
+| `src/AGENTS.md` | The program: the layers, what goes in C++ and what in QML, and the translations. |
 | `nix/AGENTS.md` | The flake's shell, its package and its pinned inputs. |
 | `.agents/skills/release/SKILL.md` | Branches, versions, CI and the release workflow. |
 
@@ -46,10 +46,10 @@ nixfmt flake.nix nix/                         # format the Nix files
 
 ### Tests
 
-Tests use Qt's own frameworks only (Qt Test for C++, Qt Quick Test for QML) and live in `tests/`, as `tst_<what they cover>`.
+Tests use Qt Test only and live in `tests/`, in a directory per layer, as `tst_<what they cover>`. `tests/support` holds the fakes and the made-up pages they share. The screens are tested from C++ (`tst_screens`), with frames handed to them in place of the camera.
 
 - Cover a new behavior with tests in the same PR, error paths included.
-- Tests never need a camera, a screen or the network: what talks to the outside world stays behind a contract, so the tests pass fakes.
+- Tests never need a camera, a screen or the network, and never open the machine's own camera: what talks to the outside world stays behind a contract, so the tests pass fakes.
 
 ### Branches
 

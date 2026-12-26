@@ -38,6 +38,7 @@
             export QT_PLUGIN_PATH=${pkgs.lib.makeSearchPath pkgs.qt6.qtbase.qtPluginPrefix qtModules}
             export QML_IMPORT_PATH=${pkgs.lib.makeSearchPath pkgs.qt6.qtbase.qtQmlPrefix qtModules}
             unset QML2_IMPORT_PATH
+            export TESSDATA_PREFIX=${asuka.tessdata}
           '';
         };
       }
