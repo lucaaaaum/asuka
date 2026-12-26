@@ -57,6 +57,21 @@ inline QImage page(int number, const QSize &size = {600, 800})
     return image;
 }
 
+/// An open book, blank but for a few lines on the left page, which tell one number from another.
+inline QImage nearlyBlankSpread(int number)
+{
+    QImage image(880, 610, QImage::Format_RGB888);
+    image.fill(QColor(245, 240, 228));
+    QPainter painter(&image);
+    painter.drawImage(QRect(60, 90 + number * 110, 330, 60), page(number), QRect(0, 100, 600, 110));
+    QLinearGradient fold(400, 0, 480, 0);
+    fold.setColorAt(0, Qt::transparent);
+    fold.setColorAt(0.5, QColor(30, 25, 20));
+    fold.setColorAt(1, Qt::transparent);
+    painter.fillRect(400, 0, 80, 610, fold);
+    return image;
+}
+
 /// The page while a hand turns it.
 inline QImage withHand(QImage page)
 {

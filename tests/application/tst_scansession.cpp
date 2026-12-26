@@ -101,7 +101,7 @@ class ScanSessionTest : public QObject
         const auto first = PageFingerprint::of(books::page(1));
         const auto second = PageFingerprint::of(alike);
         QVERIFY2(!first.isSurelySamePageAs(second) && !first.isSurelyAnotherPageThan(second),
-                 qPrintable(QString::number(first.similarityTo(second))));
+                 qPrintable(QString::number(first.similarityTo(second).value_or(-1))));
 
         ScanSession session = sessionOf(newDocument());
         session.observe(books::page(1), 0ms);

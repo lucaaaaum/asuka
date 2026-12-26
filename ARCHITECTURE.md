@@ -93,7 +93,7 @@ The Scanning domain (`src/domain/scanning`) is responsible for telling, from the
 
 - `PageOutline`: The four corners of a page, relative to the frame's size;
 - `PageLook`: The light and dark areas of a page, blind to its text, where a hand or a turning sheet shows;
-- `PageFingerprint`: The details of a page, free of the lighting and the line spacing every page of a book shares, which tell one page from another;
+- `PageFingerprint`: The details of a page, free of what every page of a book shares, such as the lighting, the line spacing and the fold of an open book, which tell one page from another. They are compared region by region, and each printed region counts the same, so a likeness in one place does not hide that the others differ. Of two blank pages nothing is sure;
 - `PageText`: The words read from a page;
 - `PageTracker`: Follows the page from frame to frame and tells in which `ScanPhase` it is;
 - `PageImaging`: The contract that finds a page in a frame and flattens it;

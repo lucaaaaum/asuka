@@ -2,94 +2,144 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numeric>
 
 namespace asuka::scanning
 {
 
 namespace
 {
-constexpr int width = 96;
-constexpr int height = 128;
+constexpr int side = 160;
 constexpr int neighborhood = 6;
+constexpr int regionsPerSide = 5;
+constexpr int regionSide = side / regionsPerSide;
 constexpr int maximumShift = 3;
-constexpr double samePageSimilarity = 0.65;
+constexpr float usualBrightness = 200;
+constexpr double faintestPrint = 4;
+constexpr double samePageSimilarity = 0.6;
 constexpr double anotherPageSimilarity = 0.45;
 
-float averageBeside(const QImage &image, int x, int y);
-double shiftedSimilarity(const std::vector<float> &first, const std::vector<float> &second,
-                         int shiftX, int shiftY);
+enum class Direction { Across, Down };
+
+std::vector<float> evenlyLit(const QImage &small);
+std::vector<float> standingOut(const std::vector<float> &points, Direction direction);
+std::optional<double> regionSimilarity(const std::vector<float> &first,
+                                       const std::vector<float> &second, int left, int top);
 } // namespace
 
-// Pages of text are all alike in their margins, lighting and lines, so only what
-// stands out within its own line tells one from another.
+// The lines of text, the fold of an open book and the edges of its pages are straight and in every
+// page, so only what stands out both across and down tells one from another.
 PageFingerprint PageFingerprint::of(const QImage &page)
 {
-    const QImage small = page.scaled(width, height, Qt::IgnoreAspectRatio, Qt::SmoothTransformation)
+    const QImage small = page.scaled(side, side, Qt::IgnoreAspectRatio, Qt::SmoothTransformation)
                              .convertToFormat(QImage::Format_Grayscale8);
     PageFingerprint fingerprint;
-    if (small.isNull())
-        return fingerprint;
-    fingerprint.m_details.reserve(width * height);
-    for (int y = 0; y < height; ++y)
-        for (int x = 0; x < width; ++x)
-            fingerprint.m_details.push_back(small.constScanLine(y)[x] - averageBeside(small, x, y));
+    if (!small.isNull())
+        fingerprint.m_details =
+            standingOut(standingOut(evenlyLit(small), Direction::Across), Direction::Down);
     return fingerprint;
 }
 
 namespace
 {
-float averageBeside(const QImage &image, int x, int y)
+std::vector<float> evenlyLit(const QImage &small)
 {
-    const int first = std::max(0, x - neighborhood);
-    const int last = std::min(width - 1, x + neighborhood);
-    int sum = 0;
-    for (int column = first; column <= last; ++column)
-        sum += image.constScanLine(y)[column];
-    return static_cast<float>(sum) / static_cast<float>(last - first + 1);
+    std::vector<float> points;
+    points.reserve(side * side);
+    for (int y = 0; y < side; ++y)
+        points.insert(points.end(), small.constScanLine(y), small.constScanLine(y) + side);
+    const float average =
+        std::accumulate(points.begin(), points.end(), 0.0F) / static_cast<float>(points.size());
+    if (average > 0)
+        for (float &point : points)
+            point *= usualBrightness / average;
+    return points;
+}
+
+std::vector<float> standingOut(const std::vector<float> &points, Direction direction)
+{
+    const auto indexOf = [direction](int line, int place) {
+        return direction == Direction::Across ? line * side + place : place * side + line;
+    };
+    std::vector<float> details(points.size());
+    for (int line = 0; line < side; ++line)
+        for (int place = 0; place < side; ++place) {
+            const int first = std::max(0, place - neighborhood);
+            const int last = std::min(side - 1, place + neighborhood);
+            float sum = 0;
+            for (int beside = first; beside <= last; ++beside)
+                sum += points[indexOf(line, beside)];
+            details[indexOf(line, place)] =
+                points[indexOf(line, place)] - sum / static_cast<float>(last - first + 1);
+        }
+    return details;
 }
 } // namespace
 
 bool PageFingerprint::isSurelySamePageAs(const PageFingerprint &other) const
 {
-    return similarityTo(other) >= samePageSimilarity;
+    const auto similarity = similarityTo(other);
+    return similarity && *similarity >= samePageSimilarity;
 }
 
-// The corners found shift slightly from frame to frame, and the page with them.
-double PageFingerprint::similarityTo(const PageFingerprint &other) const
+// Every printed region counts the same, so what two pages share in one place, however strong, does
+// not hide that the others differ.
+std::optional<double> PageFingerprint::similarityTo(const PageFingerprint &other) const
 {
     if (m_details.empty() || other.m_details.empty())
-        return 0;
-    double best = 0;
-    for (int shiftY = -maximumShift; shiftY <= maximumShift; ++shiftY)
-        for (int shiftX = -maximumShift; shiftX <= maximumShift; ++shiftX)
-            best = std::max(best, shiftedSimilarity(m_details, other.m_details, shiftX, shiftY));
-    return best;
+        return std::nullopt;
+    double sum = 0;
+    int printedRegions = 0;
+    for (int top = 0; top < side; top += regionSide)
+        for (int left = 0; left < side; left += regionSide)
+            if (const auto similarity = regionSimilarity(m_details, other.m_details, left, top)) {
+                sum += *similarity;
+                ++printedRegions;
+            }
+    return printedRegions > 0 ? std::optional(sum / printedRegions) : std::nullopt;
 }
 
 namespace
 {
-double shiftedSimilarity(const std::vector<float> &first, const std::vector<float> &second,
-                         int shiftX, int shiftY)
+// The corners found shift slightly from frame to frame, and each region with them.
+std::optional<double> regionSimilarity(const std::vector<float> &first,
+                                       const std::vector<float> &second, int left, int top)
 {
-    double product = 0;
-    double firstEnergy = 0;
-    double secondEnergy = 0;
-    for (int y = maximumShift; y < height - maximumShift; ++y)
-        for (int x = maximumShift; x < width - maximumShift; ++x) {
-            const double a = first[y * width + x];
-            const double b = second[(y + shiftY) * width + x + shiftX];
-            product += a * b;
-            firstEnergy += a * a;
-            secondEnergy += b * b;
+    const int firstX = std::max(left, maximumShift);
+    const int lastX = std::min(left + regionSide, side - maximumShift);
+    const int firstY = std::max(top, maximumShift);
+    const int lastY = std::min(top + regionSide, side - maximumShift);
+    const double leastEnergy = faintestPrint * faintestPrint * (lastX - firstX) * (lastY - firstY);
+
+    double best = 0;
+    bool isPrinted = false;
+    for (int shiftY = -maximumShift; shiftY <= maximumShift; ++shiftY)
+        for (int shiftX = -maximumShift; shiftX <= maximumShift; ++shiftX) {
+            double product = 0;
+            double firstEnergy = 0;
+            double secondEnergy = 0;
+            for (int y = firstY; y < lastY; ++y)
+                for (int x = firstX; x < lastX; ++x) {
+                    const double a = first[y * side + x];
+                    const double b = second[(y + shiftY) * side + x + shiftX];
+                    product += a * b;
+                    firstEnergy += a * a;
+                    secondEnergy += b * b;
+                }
+            if (shiftX == 0 && shiftY == 0)
+                isPrinted = std::max(firstEnergy, secondEnergy) >= leastEnergy;
+            const double energy = std::sqrt(firstEnergy * secondEnergy);
+            if (energy > 0)
+                best = std::max(best, product / energy);
         }
-    const double energy = std::sqrt(firstEnergy * secondEnergy);
-    return energy > 0 ? product / energy : 0;
+    return isPrinted ? std::optional(best) : std::nullopt;
 }
 } // namespace
 
 bool PageFingerprint::isSurelyAnotherPageThan(const PageFingerprint &other) const
 {
-    return similarityTo(other) < anotherPageSimilarity;
+    const auto similarity = similarityTo(other);
+    return similarity && *similarity < anotherPageSimilarity;
 }
 
 } // namespace asuka::scanning

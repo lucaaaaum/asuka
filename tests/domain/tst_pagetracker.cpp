@@ -38,8 +38,29 @@ class PageTrackerTest : public QObject
             QVERIFY(page.isSurelySamePageAs(page));
             QVERIFY(!page.isSurelyAnotherPageThan(page));
             QVERIFY2(page.isSurelyAnotherPageThan(next),
-                     qPrintable(QString::number(page.similarityTo(next))));
+                     qPrintable(QString::number(page.similarityTo(next).value_or(-1))));
         }
+    }
+
+    void theFoldOfAnOpenBookDoesNotMakePagesAlike()
+    {
+        for (int number = 1; number <= 3; ++number) {
+            const auto spread = PageFingerprint::of(books::nearlyBlankSpread(number));
+            const auto next = PageFingerprint::of(books::nearlyBlankSpread(number + 1));
+            QVERIFY(spread.isSurelySamePageAs(spread));
+            QVERIFY2(spread.isSurelyAnotherPageThan(next),
+                     qPrintable(QString::number(spread.similarityTo(next).value_or(-1))));
+        }
+    }
+
+    void isNeverSureOfBlankPages()
+    {
+        QImage page(600, 800, QImage::Format_RGB888);
+        page.fill(QColor(245, 240, 228));
+        const auto blank = PageFingerprint::of(page);
+        QVERIFY(!blank.isSurelySamePageAs(blank));
+        QVERIFY(!blank.isSurelyAnotherPageThan(blank));
+        QVERIFY(blank.isSurelyAnotherPageThan(PageFingerprint::of(books::page(1))));
     }
 
     void knowsAPageUnderAnotherLightAndCrop()
