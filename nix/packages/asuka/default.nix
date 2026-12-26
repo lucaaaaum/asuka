@@ -40,7 +40,12 @@ stdenv.mkDerivation rec {
     qt6.qtmultimedia
   ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [ qt6.qtwayland ];
-  cmakeFlags = [ (lib.cmakeFeature "ASUKA_VERSION" version) ];
+  cmakeFlags = [
+    (lib.cmakeFeature "ASUKA_VERSION" version)
+    # Tesseract's pkg-config file also links libraries that are not in
+    # buildInputs, and CMake drops their paths from what it installs.
+    (lib.cmakeBool "CMAKE_INSTALL_RPATH_USE_LINK_PATH" true)
+  ];
   qtWrapperArgs = [ "--set-default TESSDATA_PREFIX ${tessdata}" ];
   passthru = { inherit tessdata; };
   doCheck = true;
