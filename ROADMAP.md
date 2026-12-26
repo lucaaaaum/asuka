@@ -62,6 +62,7 @@
 - [ ] Two facing pages scanned at once and split.
 - [ ] Decide: the library that finds the pages (OpenCV or another).
 - [ ] Decide: scanned pages taken from the live feed's frames or from a full-resolution photo.
+- [ ] Decide: a page put together from the sharpest parts of many frames, as the camera passes over it.
 
 ### Image
 
