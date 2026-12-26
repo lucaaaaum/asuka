@@ -56,6 +56,15 @@ class ScanSessionTest : public QObject
         QCOMPARE(repository.find(session.document().id())->pages().size(), 2);
     }
 
+    void looksForPagesInTheAreaAskedFor()
+    {
+        ScanSession session = sessionOf(newDocument());
+        session.observe(books::page(1), 0ms);
+        QCOMPARE(imaging.searchedArea, wholeFrame);
+        session.observe(books::page(1), 100ms, {0.2, 0.2, 0.5, 0.5});
+        QCOMPARE(imaging.searchedArea, QRectF(0.2, 0.2, 0.5, 0.5));
+    }
+
     void storesTheSharpestFrame()
     {
         ScanSession session = sessionOf(newDocument());
@@ -86,7 +95,7 @@ class ScanSessionTest : public QObject
     {
         QImage alike = books::page(1);
         QPainter painter(&alike);
-        painter.setOpacity(0.6);
+        painter.setOpacity(0.65);
         painter.drawImage(0, 0, books::page(2));
         painter.end();
         const auto first = PageFingerprint::of(books::page(1));

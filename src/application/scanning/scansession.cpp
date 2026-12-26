@@ -23,10 +23,11 @@ void ScanSession::recallLastPage()
     m_last = ScannedPage{image, PageFingerprint::of(image), std::nullopt};
 }
 
-ScanObservation ScanSession::observe(const QImage &frame, std::chrono::milliseconds at)
+ScanObservation ScanSession::observe(const QImage &frame, std::chrono::milliseconds at,
+                                     const QRectF &area)
 {
     ScanObservation observation;
-    if (const auto found = m_imaging.findPage(frame)) {
+    if (const auto found = m_imaging.findPage(frame, area)) {
         observation.outline = found->outline;
         observation.preview = m_imaging.flattenSmall(frame, found->outline, previewSide);
         const auto fingerprint = PageFingerprint::of(observation.preview);

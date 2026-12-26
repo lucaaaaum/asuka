@@ -113,12 +113,12 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../src/ui/qml/Main.qml" line="128"/>
+        <location filename="../src/ui/qml/Main.qml" line="129"/>
         <source>Something went wrong</source>
         <translation>Algo deu errado</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/Main.qml" line="139"/>
+        <location filename="../src/ui/qml/Main.qml" line="140"/>
         <source>Close</source>
         <translation>Fechar</translation>
     </message>
@@ -126,62 +126,87 @@
 <context>
     <name>ScanScreen</name>
     <message>
-        <location filename="../src/ui/qml/ScanScreen.qml" line="23"/>
+        <location filename="../src/ui/qml/ScanScreen.qml" line="24"/>
+        <source>Drag the box around the book, with some room to spare. Only what is inside it is scanned.</source>
+        <translation>Arraste a caixa em volta do livro, com um pouco de folga. Só o que estiver dentro dela é escaneado.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/qml/ScanScreen.qml" line="26"/>
         <source>asuka needs the camera to scan. Allow it in the system&apos;s settings.</source>
         <translation>O asuka precisa da câmera para escanear. Permita o acesso nas configurações do sistema.</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/ScanScreen.qml" line="25"/>
+        <location filename="../src/ui/qml/ScanScreen.qml" line="28"/>
         <source>No camera found.</source>
         <translation>Nenhuma câmera encontrada.</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/ScanScreen.qml" line="27"/>
+        <location filename="../src/ui/qml/ScanScreen.qml" line="30"/>
         <source>The camera is not available: %1</source>
         <translation>A câmera não está disponível: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/ScanScreen.qml" line="30"/>
+        <location filename="../src/ui/qml/ScanScreen.qml" line="33"/>
         <source>Got it, hold still…</source>
         <translation>Achei a página, segure firme…</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/ScanScreen.qml" line="32"/>
+        <location filename="../src/ui/qml/ScanScreen.qml" line="35"/>
         <source>Page %1 is ready. Turn to the next one!</source>
         <translation>Página %1 pronta. Pode virar para a próxima!</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/ScanScreen.qml" line="34"/>
+        <location filename="../src/ui/qml/ScanScreen.qml" line="37"/>
         <source>Point the camera at a page.</source>
         <translation>Aponte a câmera para uma página.</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/ScanScreen.qml" line="107"/>
+        <location filename="../src/ui/qml/ScanScreen.qml" line="37"/>
+        <source>Put the page inside the box.</source>
+        <translation>Coloque a página dentro da caixa.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/qml/ScanScreen.qml" line="110"/>
         <source>Back to my books</source>
         <translation>Voltar aos meus livros</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/ScanScreen.qml" line="114"/>
+        <location filename="../src/ui/qml/ScanScreen.qml" line="117"/>
         <source>Pages: %1</source>
         <translation>Páginas: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/ScanScreen.qml" line="122"/>
+        <location filename="../src/ui/qml/ScanScreen.qml" line="125"/>
         <source>Finish</source>
         <translation>Concluir</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/ScanScreen.qml" line="200"/>
+        <location filename="../src/ui/qml/ScanScreen.qml" line="214"/>
         <source>Preview of the page</source>
         <translation>Prévia da página</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/ScanScreen.qml" line="224"/>
+        <location filename="../src/ui/qml/ScanScreen.qml" line="242"/>
         <source>Scan it again</source>
         <translation>Escanear de novo</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/ScanScreen.qml" line="252"/>
+        <location filename="../src/ui/qml/ScanScreen.qml" line="251"/>
+        <source>Choose the area</source>
+        <translation>Escolher a área</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/qml/ScanScreen.qml" line="259"/>
+        <source>Done</source>
+        <translation>Pronto</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/qml/ScanScreen.qml" line="267"/>
+        <source>Use the whole image</source>
+        <translation>Usar a imagem inteira</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/qml/ScanScreen.qml" line="296"/>
         <source>Making the PDF…</source>
         <translation>Montando o PDF…</translation>
     </message>

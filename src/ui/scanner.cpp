@@ -59,7 +59,7 @@ void Scanner::setVideoSink(QVideoSink *sink)
 
 void Scanner::observe(const QVideoFrame &frame)
 {
-    if (!m_session || m_observing || m_finishing || !frame.isValid())
+    if (!m_session || m_observing || m_paused || m_finishing || !frame.isValid())
         return;
     m_observing = true;
 
@@ -68,10 +68,10 @@ void Scanner::observe(const QVideoFrame &frame)
         std::optional<Failure> failure;
     };
     const std::chrono::milliseconds at(m_clock.elapsed());
-    QtConcurrent::run(&m_worker, [session = m_session, frame, at] {
+    QtConcurrent::run(&m_worker, [session = m_session, frame, at, area = m_settings.area()] {
         Outcome outcome;
         outcome.failure =
-            attempt([&] { outcome.observation = session->observe(frame.toImage(), at); });
+            attempt([&] { outcome.observation = session->observe(frame.toImage(), at, area); });
         return outcome;
     }).then(this, [this, session = m_session](const Outcome &outcome) {
         m_observing = false;
@@ -120,6 +120,7 @@ void Scanner::startNew(const QString &title)
 
 void Scanner::start(const Document &document)
 {
+    setPaused(false);
     m_session = std::make_shared<ScanSession>(
         m_repository, m_imaging, m_settings.comparesText() ? &m_textReader : nullptr,
         [] { return QDateTime::currentDateTimeUtc(); }, document);
@@ -128,6 +129,14 @@ void Scanner::start(const Document &document)
           .preview = {},
           .pageCount = document.pages().size(),
           .pageAdded = false});
+}
+
+void Scanner::setPaused(bool paused)
+{
+    if (m_paused == paused)
+        return;
+    m_paused = paused;
+    emit pausedChanged();
 }
 
 void Scanner::resume(const QString &documentId)

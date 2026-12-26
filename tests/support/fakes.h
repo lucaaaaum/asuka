@@ -82,9 +82,12 @@ class WholeFrameImaging : public scanning::PageImaging
 {
   public:
     mutable double sharpness = 1;
+    mutable QRectF searchedArea;
 
-    std::optional<scanning::FoundPage> findPage(const QImage &frame) const override
+    std::optional<scanning::FoundPage> findPage(const QImage &frame,
+                                                const QRectF &area) const override
     {
+        searchedArea = area;
         if (frame.isNull())
             return std::nullopt;
         return scanning::FoundPage{{{QPointF(0, 0), {1, 0}, {1, 1}, {0, 1}}}, sharpness};

@@ -2,6 +2,7 @@ set(screens
   DocumentScreen
   LibraryScreen
   Main
+  ScanArea
   ScanScreen
   SettingsScreen
 )

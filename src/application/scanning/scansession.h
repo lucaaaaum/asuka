@@ -4,6 +4,7 @@
 #include "domain/scanning/pageimaging.h"
 #include "domain/scanning/pagetext.h"
 #include "domain/scanning/pagetracker.h"
+#include "domain/scanning/scanarea.h"
 #include "domain/scanning/textreader.h"
 
 #include <functional>
@@ -31,7 +32,8 @@ class ScanSession
 
     const documents::Document &document() const { return m_document; }
 
-    ScanObservation observe(const QImage &frame, std::chrono::milliseconds at);
+    ScanObservation observe(const QImage &frame, std::chrono::milliseconds at,
+                            const QRectF &area = wholeFrame);
     void discardLastPage();
 
   private:

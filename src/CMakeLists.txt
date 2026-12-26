@@ -18,6 +18,7 @@ asuka_layer(asuka_domain
   domain/scanning/pageoutline.cpp domain/scanning/pageoutline.h
   domain/scanning/pagetext.cpp domain/scanning/pagetext.h
   domain/scanning/pagetracker.cpp domain/scanning/pagetracker.h
+  domain/scanning/scanarea.h
   domain/scanning/scansettings.h
   domain/scanning/textreader.h
 )

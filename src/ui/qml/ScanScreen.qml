@@ -1,4 +1,4 @@
-import QtCore
+import QtCore as Core
 import QtMultimedia
 import QtQuick
 import QtQuick.Controls
@@ -9,6 +9,7 @@ Page {
     id: screen
 
     required property Scanner scanner
+    required property Settings settings
     required property cameraDevice cameraDevice
     property string documentId
     property string newTitle
@@ -19,6 +20,8 @@ Page {
     readonly property bool cameraFound: cameraDevice.videoFormats.length > 0
 
     readonly property string status: {
+        if (scanArea.choosing)
+            return qsTr("Drag the box around the book, with some room to spare. Only what is inside it is scanned.");
         if (permission.status === Qt.PermissionStatus.Denied)
             return qsTr("asuka needs the camera to scan. Allow it in the system's settings.");
         if (!cameraFound)
@@ -31,7 +34,7 @@ Page {
         case Scanner.Scanned:
             return qsTr("Page %1 is ready. Turn to the next one!").arg(scanner.pageCount);
         default:
-            return qsTr("Point the camera at a page.");
+            return scanArea.limited ? qsTr("Put the page inside the box.") : qsTr("Point the camera at a page.");
         }
     }
 
@@ -62,7 +65,7 @@ Page {
         }
     }
 
-    CameraPermission {
+    Core.CameraPermission {
         id: permission
     }
 
@@ -140,10 +143,21 @@ Page {
                 anchors.fill: parent
             }
 
+            ScanArea {
+                id: scanArea
+                x: video.contentRect.x
+                y: video.contentRect.y
+                width: video.contentRect.width
+                height: video.contentRect.height
+                settings: screen.settings
+                hasVideo: video.sourceRect.width > 0
+                onChoosingChanged: screen.scanner.paused = choosing
+            }
+
             Shape {
                 x: video.contentRect.x
                 y: video.contentRect.y
-                visible: screen.scanner.outline.length > 0
+                visible: !scanArea.choosing && screen.scanner.outline.length > 0
 
                 ShapePath {
                     strokeColor: screen.pageScanned ? screen.good : "white"
@@ -211,18 +225,48 @@ Page {
                         Layout.fillHeight: true
                         verticalAlignment: Text.AlignVCenter
                         font.pixelSize: 20
-                        color: screen.pageScanned ? screen.good : palette.windowText
+                        color: screen.pageScanned && !scanArea.choosing ? screen.good : palette.windowText
                         wrapMode: Text.Wrap
                         text: screen.status
                         onTextChanged: Accessible.announce(screen.status)
                     }
 
-                    Button {
-                        objectName: "discard"
-                        flat: true
-                        visible: screen.pageScanned && screen.scanner.pageCount > 0
-                        text: qsTr("Scan it again")
-                        onClicked: screen.scanner.discardLastPage()
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 8
+
+                        Button {
+                            objectName: "discard"
+                            flat: true
+                            visible: !scanArea.choosing && screen.pageScanned && screen.scanner.pageCount > 0
+                            text: qsTr("Scan it again")
+                            onClicked: screen.scanner.discardLastPage()
+                        }
+
+                        Button {
+                            objectName: "chooseArea"
+                            flat: true
+                            visible: !scanArea.choosing
+                            enabled: video.sourceRect.width > 0
+                            text: qsTr("Choose the area")
+                            onClicked: scanArea.choose()
+                        }
+
+                        Button {
+                            objectName: "acceptArea"
+                            highlighted: true
+                            visible: scanArea.choosing
+                            text: qsTr("Done")
+                            onClicked: scanArea.accept()
+                        }
+
+                        Button {
+                            objectName: "wholeFrame"
+                            flat: true
+                            visible: scanArea.choosing
+                            text: qsTr("Use the whole image")
+                            onClicked: scanArea.useWholeFrame()
+                        }
                     }
                 }
             }

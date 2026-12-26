@@ -49,6 +49,7 @@
 ### Pages
 
 - [x] Page found in the live feed, with its outline drawn over it.
+- [x] Area of the feed where pages are looked for, chosen on the screen.
 - [x] Preview of the page as it will be stored.
 - [x] Page scanned on its own once it is still, from its sharpest frame.
 - [x] Turned page detected from the turn itself; in doubt, scanned.

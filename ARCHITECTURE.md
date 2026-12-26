@@ -118,20 +118,22 @@ The Scanning domain (`src/domain/scanning`) is responsible for telling, from the
 
 `OpenCvPageImaging` looks for the largest convex shape with four corners in a small gray copy of the frame, both by its edges and by its brightness, and leaves out the ones too small, too skewed or as big as the frame. The page is flattened by undoing the perspective, at the resolution it has in the frame.
 
+When the user chooses an area, only that part of the frame is searched, and how large a page must be is measured against it. The outline stays relative to the whole frame, so the page is still flattened from the frame at full resolution.
+
 #### Reading the text
 
 `TesseractTextReader` reads a page with [Tesseract](https://tesseract-ocr.github.io), in the system's language and in English, from the language data in `TESSDATA_PREFIX` or where Linux distributions keep it. It keeps only the words read with confidence, since a blurred page yields made-up ones. It reads a page at most once, only after a turn, and takes about a second. Without the data, the setting cannot be turned on.
 
 #### Settings
 
-`FileScanSettingsRepository` keeps the settings in `asuka.ini`, in the application's configuration directory. `comparesText`, off by default, turns on the comparison by text; it applies from the next time a document is opened to scan.
+`FileScanSettingsRepository` keeps the settings in `asuka.ini`, in the application's configuration directory. `comparesText`, off by default, turns on the comparison by text; it applies from the next time a document is opened to scan. `area` is the part of the frame where pages are looked for, the whole of it by default; an area too small or outside the frame counts as the whole frame. It applies at once.
 
 ## Interface
 
 The interface is written in Qt Quick with the default style of Qt Quick Controls, which is each platform's own where there is one. It has four screens, in a stack:
 
 - **Library** (`LibraryScreen`): The documents, the most recently changed first, each with its first page, its number of pages and whether it is finished. The user renames or deletes one, opens it, or starts a new one;
-- **Scan** (`ScanScreen`): The camera's live feed with the page's outline over it, the preview of the page as it will be stored and what to do now. *Finish* turns the document into a PDF. A new document and an unfinished one open here;
+- **Scan** (`ScanScreen`): The camera's live feed with the page's outline over it, the preview of the page as it will be stored and what to do now. *Choose the area* shows a box over the feed (`ScanArea`), which the user moves and resizes around the book, with nothing scanned meanwhile; the rest of the feed stays in view, darkened. *Finish* turns the document into a PDF. A new document and an unfinished one open here;
 - **Document** (`DocumentScreen`): The pages of a finished document, which the user opens as a PDF or goes on scanning;
 - **Settings** (`SettingsScreen`): What the user can choose, reached from the library.
 

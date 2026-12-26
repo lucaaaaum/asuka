@@ -19,4 +19,14 @@ void Settings::setComparesText(bool compares)
     emit comparesTextChanged();
 }
 
+void Settings::setArea(const QRectF &area)
+{
+    const QRectF usable = scanning::usableArea(area);
+    if (m_settings.area == usable)
+        return;
+    m_settings.area = usable;
+    m_repository.save(m_settings);
+    emit areaChanged();
+}
+
 } // namespace asuka::ui

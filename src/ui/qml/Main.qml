@@ -65,6 +65,7 @@ ApplicationWindow {
 
         ScanScreen {
             scanner: window.scanner
+            settings: window.settings
             cameraDevice: window.cameraDevice
             onLeaveRequested: window.leave()
             onFinished: documentId => {

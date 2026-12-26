@@ -18,23 +18,26 @@ constexpr double smallestArea = 0.12;
 constexpr double largestArea = 0.97;
 constexpr double widestCosine = 0.5;
 
-cv::Mat smallGray(const QImage &frame);
+QRect pixelsOf(const QRectF &area, const QSize &frame);
+cv::Mat smallGray(const QImage &image);
 cv::Mat edgesOf(const cv::Mat &gray);
 cv::Mat brightPartsOf(const cv::Mat &gray);
 std::optional<Corners> largestPage(const cv::Mat &mask);
 std::optional<Corners> cornersOf(const std::vector<cv::Point> &contour);
 double widestCornerCosine(const Corners &corners);
 double sharpnessOf(const cv::Mat &gray, const Corners &corners);
-PageOutline relativeTo(const cv::Size &size, const Corners &corners);
+PageOutline relativeToFrame(const Corners &corners, const cv::Size &gray, const QRect &searched,
+                            const QSize &frame);
 QImage flattenTo(const QImage &frame, const PageOutline &outline, double longestSide);
 double distance(const cv::Point2f &a, const cv::Point2f &b);
 } // namespace
 
-std::optional<FoundPage> OpenCvPageImaging::findPage(const QImage &frame) const
+std::optional<FoundPage> OpenCvPageImaging::findPage(const QImage &frame, const QRectF &area) const
 {
     if (frame.isNull())
         return std::nullopt;
-    const cv::Mat gray = smallGray(frame);
+    const QRect searched = pixelsOf(area, frame.size());
+    const cv::Mat gray = smallGray(frame.copy(searched));
     const auto byEdges = largestPage(edgesOf(gray));
     const auto byBrightness = largestPage(brightPartsOf(gray));
     if (!byEdges && !byBrightness)
@@ -44,14 +47,22 @@ std::optional<FoundPage> OpenCvPageImaging::findPage(const QImage &frame) const
         return corners ? cv::contourArea(*corners) : 0.0;
     };
     const Corners corners = areaOf(byEdges) >= areaOf(byBrightness) ? *byEdges : *byBrightness;
-    return FoundPage{relativeTo(gray.size(), corners), sharpnessOf(gray, corners)};
+    return FoundPage{relativeToFrame(corners, gray.size(), searched, frame.size()),
+                     sharpnessOf(gray, corners)};
 }
 
 namespace
 {
-cv::Mat smallGray(const QImage &frame)
+QRect pixelsOf(const QRectF &area, const QSize &frame)
 {
-    const QImage full = frame.convertToFormat(QImage::Format_Grayscale8);
+    const QRectF pixels(area.x() * frame.width(), area.y() * frame.height(),
+                        area.width() * frame.width(), area.height() * frame.height());
+    return pixels.toAlignedRect() & QRect({}, frame);
+}
+
+cv::Mat smallGray(const QImage &image)
+{
+    const QImage full = image.convertToFormat(QImage::Format_Grayscale8);
     const cv::Mat gray(full.height(), full.width(), CV_8UC1, const_cast<uchar *>(full.constBits()),
                        static_cast<std::size_t>(full.bytesPerLine()));
     const double scale = std::min(1.0, double(searchSide) / std::max(gray.cols, gray.rows));
@@ -134,12 +145,15 @@ double widestCornerCosine(const Corners &corners)
     return widest;
 }
 
-PageOutline relativeTo(const cv::Size &size, const Corners &corners)
+PageOutline relativeToFrame(const Corners &corners, const cv::Size &gray, const QRect &searched,
+                            const QSize &frame)
 {
     PageOutline outline;
     std::transform(corners.begin(), corners.end(), outline.corners.begin(),
                    [&](const cv::Point2f &corner) {
-                       return QPointF(corner.x / size.width, corner.y / size.height);
+                       const double x = searched.x() + corner.x * searched.width() / gray.width;
+                       const double y = searched.y() + corner.y * searched.height() / gray.height;
+                       return QPointF(x / frame.width(), y / frame.height());
                    });
     return outline;
 }

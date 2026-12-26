@@ -27,6 +27,7 @@ class Scanner : public QObject
     Q_PROPERTY(QList<QPointF> outline READ outline NOTIFY observed)
     Q_PROPERTY(QImage preview READ preview NOTIFY observed)
     Q_PROPERTY(int pageCount READ pageCount NOTIFY observed)
+    Q_PROPERTY(bool paused READ paused WRITE setPaused NOTIFY pausedChanged)
     Q_PROPERTY(bool finishing READ finishing NOTIFY finishingChanged)
     Q_PROPERTY(int finishedPages READ finishedPages NOTIFY finishedPagesChanged)
 
@@ -45,6 +46,8 @@ class Scanner : public QObject
     QList<QPointF> outline() const { return m_outline; }
     QImage preview() const { return m_preview; }
     int pageCount() const { return m_pageCount; }
+    bool paused() const { return m_paused; }
+    void setPaused(bool paused);
     bool finishing() const { return m_finishing; }
     int finishedPages() const { return m_finishedPages; }
 
@@ -58,6 +61,7 @@ class Scanner : public QObject
     void videoSinkChanged();
     void observed();
     void pageAdded(int number);
+    void pausedChanged();
     void finishingChanged();
     void finishedPagesChanged();
     void finished(const QString &documentId);
@@ -87,6 +91,7 @@ class Scanner : public QObject
     QList<QPointF> m_outline;
     QImage m_preview;
     int m_pageCount = 0;
+    bool m_paused = false;
     bool m_finishing = false;
     int m_finishedPages = 0;
 };
