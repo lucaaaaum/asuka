@@ -28,7 +28,7 @@ asuka is made for phones first, and runs on the desktop too.
 nix build .#asuka
 ```
 
-CMake works too, as long as you have Qt 6.8 or later, OpenCV 4 and a C++20 compiler:
+CMake works too, as long as you have Qt 6.8 or later, OpenCV 4, Tesseract 5 and a C++20 compiler:
 
 ```sh
 cmake -B build -G Ninja

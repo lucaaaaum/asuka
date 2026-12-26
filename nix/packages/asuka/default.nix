@@ -2,12 +2,25 @@
   lib,
   stdenv,
   cmake,
+  dejavu_fonts,
+  makeFontsConf,
   ninja,
   opencv,
+  pkg-config,
   qt6,
+  tesseract,
   src,
   ...
 }:
+let
+  languages = tesseract.override {
+    enableLanguages = [
+      "eng"
+      "por"
+    ];
+  };
+  tessdata = "${languages}/share/tessdata";
+in
 stdenv.mkDerivation rec {
   pname = "asuka";
   version = "dev";
@@ -15,10 +28,12 @@ stdenv.mkDerivation rec {
   nativeBuildInputs = [
     cmake
     ninja
+    pkg-config
     qt6.qttools
     qt6.wrapQtAppsHook
   ];
   buildInputs = [
+    languages
     opencv
     qt6.qtbase
     qt6.qtdeclarative
@@ -26,10 +41,14 @@ stdenv.mkDerivation rec {
   ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [ qt6.qtwayland ];
   cmakeFlags = [ (lib.cmakeFeature "ASUKA_VERSION" version) ];
+  qtWrapperArgs = [ "--set-default TESSDATA_PREFIX ${tessdata}" ];
+  passthru = { inherit tessdata; };
   doCheck = true;
   # The build sandbox has no screen.
   env.QT_QPA_PLATFORM = "offscreen";
+  env.TESSDATA_PREFIX = tessdata;
   preCheck = ''
+    export FONTCONFIG_FILE=${makeFontsConf { fontDirectories = [ dejavu_fonts ]; }}
     export QT_PLUGIN_PATH=${lib.makeSearchPath qt6.qtbase.qtPluginPrefix buildInputs}
     export QML_IMPORT_PATH=${lib.makeSearchPath qt6.qtbase.qtQmlPrefix buildInputs}
   '';

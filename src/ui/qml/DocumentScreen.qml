@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Controls.Material
 import QtQuick.Layouts
 
 Page {
@@ -15,8 +14,6 @@ Page {
     signal scanRequested(documentId: string)
 
     header: ToolBar {
-        Material.background: "transparent"
-        Material.elevation: 0
 
         RowLayout {
             anchors.fill: parent

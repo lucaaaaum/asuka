@@ -1,22 +1,19 @@
 import QtMultimedia
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Controls.Material
 
 ApplicationWindow {
     id: window
 
     required property LibraryModel library
     required property Scanner scanner
+    required property Settings settings
     property cameraDevice cameraDevice: devices.defaultVideoInput
 
     width: 420
     height: 840
     visible: true
     title: Application.name
-
-    Material.theme: Material.System
-    Material.accent: "#d1495b"
 
     function leave() {
         if (!scanner.finishing && screens.depth > 1)
@@ -50,6 +47,7 @@ ApplicationWindow {
 
         LibraryScreen {
             library: window.library
+            onSettingsRequested: screens.push(settingsScreen)
             onNewRequested: title => screens.push(scanScreen, {
                     newTitle: title
                 })
@@ -89,6 +87,15 @@ ApplicationWindow {
             onScanRequested: documentId => screens.replace(scanScreen, {
                     documentId: documentId
                 })
+        }
+    }
+
+    Component {
+        id: settingsScreen
+
+        SettingsScreen {
+            settings: window.settings
+            onLeaveRequested: window.leave()
         }
     }
 

@@ -2,7 +2,6 @@ import QtCore
 import QtMultimedia
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Controls.Material
 import QtQuick.Layouts
 import QtQuick.Shapes
 
@@ -38,8 +37,6 @@ Page {
 
     signal leaveRequested
     signal finished(documentId: string)
-
-    Material.theme: Material.Dark
 
     StackView.onActivated: {
         if (permission.status === Qt.PermissionStatus.Undetermined)
@@ -98,8 +95,6 @@ Page {
     }
 
     header: ToolBar {
-        Material.background: "transparent"
-        Material.elevation: 0
 
         RowLayout {
             anchors.fill: parent
@@ -193,7 +188,7 @@ Page {
                     Layout.preferredWidth: height * 0.75
                     color: "transparent"
                     border.width: 2
-                    border.color: screen.pageScanned ? screen.good : Qt.alpha("white", 0.3)
+                    border.color: screen.pageScanned ? screen.good : palette.mid
                     radius: 4
 
                     ImageView {
@@ -216,10 +211,10 @@ Page {
                         Layout.fillHeight: true
                         verticalAlignment: Text.AlignVCenter
                         font.pixelSize: 20
-                        color: screen.pageScanned ? screen.good : Material.foreground
+                        color: screen.pageScanned ? screen.good : palette.windowText
                         wrapMode: Text.Wrap
                         text: screen.status
-                        onTextChanged: Accessible.announce(text)
+                        onTextChanged: Accessible.announce(screen.status)
                     }
 
                     Button {
@@ -252,6 +247,7 @@ Page {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: 20
+                color: "white"
                 wrapMode: Text.Wrap
                 text: qsTr("Making the PDF…")
             }

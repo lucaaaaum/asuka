@@ -4,6 +4,8 @@
 #include "domain/documents/pdfwriter.h"
 #include "domain/documents/storageerror.h"
 #include "domain/scanning/pageimaging.h"
+#include "domain/scanning/scansettings.h"
+#include "domain/scanning/textreader.h"
 
 #include <QHash>
 #include <QMutex>
@@ -113,6 +115,31 @@ class MemoryPdfWriter : public documents::PdfWriter
         for (qsizetype index = 0; index < pageCount; ++index)
             pages.append(pageAt(index));
     }
+};
+
+/// Reads what each image is said to hold.
+class ScriptedTextReader : public scanning::TextReader
+{
+  public:
+    bool available = true;
+    std::function<QString(const QImage &)> script = [](const QImage &) { return QString(); };
+    int readings = 0;
+
+    bool isAvailable() const override { return available; }
+    QString read(const QImage &page) override
+    {
+        ++readings;
+        return script(page);
+    }
+};
+
+class MemorySettingsRepository : public scanning::ScanSettingsRepository
+{
+  public:
+    scanning::ScanSettings settings;
+
+    scanning::ScanSettings load() const override { return settings; }
+    void save(const scanning::ScanSettings &newSettings) override { settings = newSettings; }
 };
 
 } // namespace asuka::fakes

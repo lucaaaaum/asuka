@@ -13,7 +13,9 @@ class PageFingerprint
 
     /// 1 for the same image, near 0 for unrelated ones.
     double similarityTo(const PageFingerprint &other) const;
-    bool isSamePageAs(const PageFingerprint &other) const;
+    /// Beyond doubt: between the two there is a range where neither holds.
+    bool isSurelySamePageAs(const PageFingerprint &other) const;
+    bool isSurelyAnotherPageThan(const PageFingerprint &other) const;
 
   private:
     std::vector<float> m_details;

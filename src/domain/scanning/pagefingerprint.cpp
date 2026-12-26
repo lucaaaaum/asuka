@@ -12,7 +12,8 @@ constexpr int width = 96;
 constexpr int height = 128;
 constexpr int neighborhood = 6;
 constexpr int maximumShift = 3;
-constexpr double samePageSimilarity = 0.45;
+constexpr double samePageSimilarity = 0.65;
+constexpr double anotherPageSimilarity = 0.45;
 
 float averageBeside(const QImage &image, int x, int y);
 double shiftedSimilarity(const std::vector<float> &first, const std::vector<float> &second,
@@ -48,7 +49,7 @@ float averageBeside(const QImage &image, int x, int y)
 }
 } // namespace
 
-bool PageFingerprint::isSamePageAs(const PageFingerprint &other) const
+bool PageFingerprint::isSurelySamePageAs(const PageFingerprint &other) const
 {
     return similarityTo(other) >= samePageSimilarity;
 }
@@ -85,5 +86,10 @@ double shiftedSimilarity(const std::vector<float> &first, const std::vector<floa
     return energy > 0 ? product / energy : 0;
 }
 } // namespace
+
+bool PageFingerprint::isSurelyAnotherPageThan(const PageFingerprint &other) const
+{
+    return similarityTo(other) < anotherPageSimilarity;
+}
 
 } // namespace asuka::scanning

@@ -34,8 +34,10 @@ std::optional<Failure> attempt(const std::function<void()> &work)
 } // namespace
 
 Scanner::Scanner(documents::DocumentRepository &repository, const scanning::PageImaging &imaging,
-                 const documents::PdfWriter &pdfWriter, QObject *parent)
-    : QObject(parent), m_repository(repository), m_imaging(imaging), m_pdfWriter(pdfWriter)
+                 const documents::PdfWriter &pdfWriter, scanning::TextReader &textReader,
+                 const Settings &settings, QObject *parent)
+    : QObject(parent), m_repository(repository), m_imaging(imaging), m_pdfWriter(pdfWriter),
+      m_textReader(textReader), m_settings(settings)
 {
     m_worker.setMaxThreadCount(1);
     m_clock.start();
@@ -91,7 +93,7 @@ void Scanner::show(const ScanObservation &observation)
         m_phase = Searching;
         break;
     case ScanPhase::Steadying:
-    case ScanPhase::Ready:
+    case ScanPhase::Settled:
         m_phase = Steadying;
         break;
     case ScanPhase::Scanned:
@@ -119,7 +121,8 @@ void Scanner::startNew(const QString &title)
 void Scanner::start(const Document &document)
 {
     m_session = std::make_shared<ScanSession>(
-        m_repository, m_imaging, [] { return QDateTime::currentDateTimeUtc(); }, document);
+        m_repository, m_imaging, m_settings.comparesText() ? &m_textReader : nullptr,
+        [] { return QDateTime::currentDateTimeUtc(); }, document);
     show({.phase = ScanPhase::Searching,
           .outline = std::nullopt,
           .preview = {},

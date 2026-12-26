@@ -3,11 +3,11 @@
 #include "support/fakes.h"
 #include "ui/librarymodel.h"
 #include "ui/scanner.h"
+#include "ui/settings.h"
 
 #include <QCameraDevice>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
-#include <QQuickStyle>
 #include <QQuickWindow>
 #include <QSignalSpy>
 #include <QTest>
@@ -25,6 +25,9 @@ class ScreensTest : public QObject
         fakes::MemoryRepository repository;
         scanning::OpenCvPageImaging imaging;
         fakes::MemoryPdfWriter pdfWriter;
+        fakes::ScriptedTextReader textReader;
+        fakes::MemorySettingsRepository settingsRepository;
+        std::unique_ptr<ui::Settings> settings;
         std::unique_ptr<ui::LibraryModel> library;
         std::unique_ptr<ui::Scanner> scanner;
         std::unique_ptr<QQmlApplicationEngine> engine;
@@ -32,10 +35,13 @@ class ScreensTest : public QObject
         void start()
         {
             library = std::make_unique<ui::LibraryModel>(repository);
-            scanner = std::make_unique<ui::Scanner>(repository, imaging, pdfWriter);
+            settings = std::make_unique<ui::Settings>(settingsRepository, textReader);
+            scanner = std::make_unique<ui::Scanner>(repository, imaging, pdfWriter, textReader,
+                                                    *settings);
             engine = std::make_unique<QQmlApplicationEngine>();
             engine->setInitialProperties({{"library", QVariant::fromValue(library.get())},
                                           {"scanner", QVariant::fromValue(scanner.get())},
+                                          {"settings", QVariant::fromValue(settings.get())},
                                           {"cameraDevice", QVariant::fromValue(QCameraDevice())}});
             engine->loadFromModule("Asuka", "Main");
         }
@@ -79,7 +85,6 @@ class ScreensTest : public QObject
     }
 
   private slots:
-    void initTestCase() { QQuickStyle::setStyle("Material"); }
 
     void scansABookFromStartToFinish()
     {
@@ -167,6 +172,40 @@ class ScreensTest : public QObject
         const QImage frame = books::onTable(books::page(1));
         QTRY_VERIFY((application.showCamera(frame), failed.count() == 1));
         QCOMPARE(failed.at(0).at(0).toString(), "the disk is full");
+    }
+
+    void comparesTextWhenChosen()
+    {
+        Application application;
+        application.start();
+        application.click("settings");
+        QTRY_VERIFY(application.item("comparesText"));
+        QVERIFY(!application.item("comparesText")->property("checked").toBool());
+        QVERIFY(QMetaObject::invokeMethod(application.item("comparesText"), "toggle"));
+        QVERIFY(QMetaObject::invokeMethod(application.item("comparesText"), "toggled"));
+        QVERIFY(application.settingsRepository.settings.comparesText);
+        application.click("leave");
+        QTRY_VERIFY(application.item("newDocument"));
+        QTRY_VERIFY(!application.item("comparesText"));
+
+        application.click("newDocument");
+        QTRY_VERIFY(application.item("finish"));
+        scan(application, 1, 1);
+        scan(application, 2, 2);
+        application.scanner->stop();
+        QVERIFY(application.textReader.readings > 0);
+    }
+
+    void offersNoTextComparisonWithoutAReader()
+    {
+        Application application;
+        application.textReader.available = false;
+        application.settingsRepository.settings.comparesText = true;
+        application.start();
+        QVERIFY(!application.settings->comparesText());
+        application.click("settings");
+        QTRY_VERIFY(application.item("comparesText"));
+        QVERIFY(!application.item("comparesText")->isEnabled());
     }
 
     void renamesAndDeletes()

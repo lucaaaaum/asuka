@@ -47,12 +47,13 @@ class OpenCvPageImagingTest : public QObject
         const QImage flat = imaging.flatten(frame, found->outline);
         QVERIFY(flat.width() > 550);
         QVERIFY(flat.height() > 480);
-        QVERIFY(PageFingerprint::of(flat).isSamePageAs(PageFingerprint::of(books::page(1))));
-        QVERIFY(!PageFingerprint::of(flat).isSamePageAs(PageFingerprint::of(books::page(2))));
+        QVERIFY(PageFingerprint::of(flat).isSurelySamePageAs(PageFingerprint::of(books::page(1))));
+        QVERIFY(
+            PageFingerprint::of(flat).isSurelyAnotherPageThan(PageFingerprint::of(books::page(2))));
 
         const QImage small = imaging.flattenSmall(frame, found->outline, 320);
         QVERIFY(qAbs(std::max(small.width(), small.height()) - 320) <= 1);
-        QVERIFY(PageFingerprint::of(small).isSamePageAs(PageFingerprint::of(flat)));
+        QVERIFY(PageFingerprint::of(small).isSurelySamePageAs(PageFingerprint::of(flat)));
     }
 
     void tellsASharpFrameFromABlurredOne()

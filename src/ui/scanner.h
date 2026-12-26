@@ -2,6 +2,7 @@
 
 #include "application/scanning/scansession.h"
 #include "domain/documents/pdfwriter.h"
+#include "ui/settings.h"
 
 #include <QElapsedTimer>
 #include <QObject>
@@ -34,7 +35,8 @@ class Scanner : public QObject
     Q_ENUM(Phase)
 
     Scanner(documents::DocumentRepository &repository, const scanning::PageImaging &imaging,
-            const documents::PdfWriter &pdfWriter, QObject *parent = nullptr);
+            const documents::PdfWriter &pdfWriter, scanning::TextReader &textReader,
+            const Settings &settings, QObject *parent = nullptr);
     ~Scanner() override;
 
     QVideoSink *videoSink() const { return m_videoSink; }
@@ -71,6 +73,8 @@ class Scanner : public QObject
     documents::DocumentRepository &m_repository;
     const scanning::PageImaging &m_imaging;
     const documents::PdfWriter &m_pdfWriter;
+    scanning::TextReader &m_textReader;
+    const Settings &m_settings;
 
     QPointer<QVideoSink> m_videoSink;
     // Only the worker thread touches a session once it has started.

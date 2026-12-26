@@ -12,12 +12,21 @@ class PageTrackerTest : public QObject
     Q_OBJECT
 
   private:
-    static PageSighting sighting(int page, std::chrono::milliseconds at, double shift = 0)
+    static PageSighting sighting(const QImage &page, std::chrono::milliseconds at, double shift = 0)
     {
         PageOutline outline{{QPointF(0.2, 0.2), {0.8, 0.2}, {0.8, 0.8}, {0.2, 0.8}}};
         for (QPointF &corner : outline.corners)
             corner.rx() += shift;
-        return {outline, PageFingerprint::of(books::page(page)), at};
+        return {outline, PageLook::of(page), PageFingerprint::of(page), at};
+    }
+
+    static PageTracker trackerThatScanned(const QImage &page)
+    {
+        PageTracker tracker;
+        tracker.see(sighting(page, 0ms));
+        tracker.see(sighting(page, 800ms));
+        tracker.markScanned(PageFingerprint::of(page));
+        return tracker;
     }
 
   private slots:
@@ -26,8 +35,9 @@ class PageTrackerTest : public QObject
         for (int number = 1; number <= 30; ++number) {
             const auto page = PageFingerprint::of(books::page(number));
             const auto next = PageFingerprint::of(books::page(number + 1));
-            QVERIFY2(page.isSamePageAs(page), qPrintable(QString::number(number)));
-            QVERIFY2(!page.isSamePageAs(next),
+            QVERIFY(page.isSurelySamePageAs(page));
+            QVERIFY(!page.isSurelyAnotherPageThan(page));
+            QVERIFY2(page.isSurelyAnotherPageThan(next),
                      qPrintable(QString::number(page.similarityTo(next))));
         }
     }
@@ -43,51 +53,83 @@ class PageTrackerTest : public QObject
             shadow.setColorAt(1, QColor(0, 0, 0, 0));
             painter.fillRect(darker.rect(), shadow);
         }
-        const double similarity =
-            PageFingerprint::of(page).similarityTo(PageFingerprint::of(darker));
-        QVERIFY2(PageFingerprint::of(page).isSamePageAs(PageFingerprint::of(darker)),
-                 qPrintable(QString::number(similarity)));
+        QVERIFY(PageFingerprint::of(page).isSurelySamePageAs(PageFingerprint::of(darker)));
     }
 
-    void isReadyOnceSteady()
+    void noticesAHandButNotTheExposure()
+    {
+        const PageLook page = PageLook::of(books::page(1));
+        QVERIFY(PageLook::of(books::withHand(books::page(1))).hasChangedFrom(page));
+        QImage darker = books::page(1);
+        QPainter(&darker).fillRect(darker.rect(), QColor(0, 0, 0, 70));
+        QVERIFY(!PageLook::of(darker).hasChangedFrom(page));
+    }
+
+    void settlesOnceSteady()
     {
         PageTracker tracker;
+        const QImage page = books::page(1);
         QCOMPARE(tracker.seeNothing(0ms), ScanPhase::Searching);
-        QCOMPARE(tracker.see(sighting(1, 100ms)), ScanPhase::Steadying);
-        QCOMPARE(tracker.see(sighting(1, 899ms, 0.01)), ScanPhase::Steadying);
-        QCOMPARE(tracker.see(sighting(1, 900ms)), ScanPhase::Ready);
+        QCOMPARE(tracker.see(sighting(page, 100ms)), ScanPhase::Steadying);
+        QCOMPARE(tracker.see(sighting(page, 899ms, 0.01)), ScanPhase::Steadying);
+        QCOMPARE(tracker.see(sighting(page, 900ms)), ScanPhase::Settled);
     }
 
-    void startsOverWhenThePageMovesOrChanges()
+    void startsOverWhenThePageMovesOrIsCovered()
     {
         PageTracker tracker;
-        tracker.see(sighting(1, 0ms));
+        const QImage page = books::page(1);
+        tracker.see(sighting(page, 0ms));
         QVERIFY(tracker.hasJustMoved());
-        QCOMPARE(tracker.see(sighting(1, 700ms, 0.1)), ScanPhase::Steadying);
-        QCOMPARE(tracker.see(sighting(1, 1400ms, 0.1)), ScanPhase::Steadying);
-        QCOMPARE(tracker.see(sighting(2, 1450ms, 0.1)), ScanPhase::Steadying);
-        QCOMPARE(tracker.see(sighting(2, 2200ms, 0.1)), ScanPhase::Steadying);
-        QCOMPARE(tracker.see(sighting(2, 2250ms, 0.1)), ScanPhase::Ready);
+        QCOMPARE(tracker.see(sighting(page, 700ms, 0.1)), ScanPhase::Steadying);
+        QCOMPARE(tracker.see(sighting(page, 1400ms, 0.1)), ScanPhase::Steadying);
+        tracker.see(sighting(books::withHand(page), 1450ms, 0.1));
+        tracker.see(sighting(page, 1500ms, 0.1));
+        QCOMPARE(tracker.see(sighting(page, 2299ms, 0.1)), ScanPhase::Steadying);
+        QCOMPARE(tracker.see(sighting(page, 2300ms, 0.1)), ScanPhase::Settled);
     }
 
     void toleratesShortGapsOnly()
     {
         PageTracker tracker;
-        tracker.see(sighting(1, 0ms));
+        const QImage page = books::page(1);
+        tracker.see(sighting(page, 0ms));
         QCOMPARE(tracker.seeNothing(200ms), ScanPhase::Steadying);
-        QCOMPARE(tracker.see(sighting(1, 800ms)), ScanPhase::Ready);
+        QCOMPARE(tracker.see(sighting(page, 800ms)), ScanPhase::Settled);
         QCOMPARE(tracker.seeNothing(1100ms), ScanPhase::Searching);
-        QCOMPARE(tracker.see(sighting(1, 1200ms)), ScanPhase::Steadying);
+        QCOMPARE(tracker.see(sighting(page, 1200ms)), ScanPhase::Steadying);
     }
 
-    void neverRepeatsTheLastPage()
+    void staysScannedUntilSomethingHappens()
     {
-        PageTracker tracker;
-        tracker.setLastScanned(PageFingerprint::of(books::page(1)));
-        QCOMPARE(tracker.see(sighting(1, 0ms)), ScanPhase::Scanned);
-        QCOMPARE(tracker.see(sighting(1, 5000ms)), ScanPhase::Scanned);
-        QCOMPARE(tracker.see(sighting(2, 5100ms)), ScanPhase::Steadying);
-        QCOMPARE(tracker.see(sighting(2, 5900ms)), ScanPhase::Ready);
+        const QImage page = books::page(1);
+        PageTracker tracker = trackerThatScanned(page);
+        for (auto at = 900ms; at < 20000ms; at += 500ms)
+            QCOMPARE(tracker.see(sighting(page, at, 0.01)), ScanPhase::Scanned);
+    }
+
+    void aTurnBringsAPageEvenWhenItLooksTheSame()
+    {
+        const QImage page = books::page(1);
+        PageTracker tracker = trackerThatScanned(page);
+        QCOMPARE(tracker.see(sighting(books::withHand(page), 1000ms)), ScanPhase::Steadying);
+        QCOMPARE(tracker.see(sighting(page, 1200ms)), ScanPhase::Steadying);
+        QCOMPARE(tracker.see(sighting(page, 2000ms)), ScanPhase::Settled);
+    }
+
+    void losingThePageCountsAsATurn()
+    {
+        const QImage page = books::page(1);
+        PageTracker tracker = trackerThatScanned(page);
+        QCOMPARE(tracker.seeNothing(1200ms), ScanPhase::Searching);
+        QCOMPARE(tracker.see(sighting(page, 1300ms)), ScanPhase::Steadying);
+    }
+
+    void noticesAnotherPageWithoutSeeingTheTurn()
+    {
+        PageTracker tracker = trackerThatScanned(books::page(1));
+        tracker.see(sighting(books::page(2), 900ms));
+        QCOMPARE(tracker.see(sighting(books::page(2), 1700ms)), ScanPhase::Settled);
     }
 };
 

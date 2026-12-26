@@ -3,6 +3,7 @@ set(screens
   LibraryScreen
   Main
   ScanScreen
+  SettingsScreen
 )
 foreach(screen IN LISTS screens)
   set_source_files_properties(qml/${screen}.qml PROPERTIES QT_RESOURCE_ALIAS ${screen}.qml)
@@ -18,6 +19,7 @@ qt_add_qml_module(asuka_ui
     imageview.cpp imageview.h
     librarymodel.cpp librarymodel.h
     scanner.cpp scanner.h
+    settings.cpp settings.h
 )
 target_include_directories(asuka_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/.. PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_options(asuka_ui PRIVATE

@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Controls.Material
 import QtQuick.Layouts
 
 Page {
@@ -13,20 +12,27 @@ Page {
     signal newRequested(title: string)
     signal scanRequested(documentId: string)
     signal documentRequested(documentId: string)
+    signal settingsRequested
 
     StackView.onActivating: library.refresh()
 
     header: ToolBar {
-        Material.background: "transparent"
-        Material.elevation: 0
-
-        Label {
+        RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 20
-            verticalAlignment: Text.AlignVCenter
-            font.pixelSize: 24
-            font.bold: true
-            text: qsTr("My books")
+
+            Label {
+                Layout.fillWidth: true
+                Layout.leftMargin: 20
+                font.pixelSize: 24
+                font.bold: true
+                text: qsTr("My books")
+            }
+
+            ToolButton {
+                objectName: "settings"
+                text: qsTr("Settings")
+                onClicked: screen.settingsRequested()
+            }
         }
     }
 

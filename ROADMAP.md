@@ -22,6 +22,8 @@
 - [x] A window, on Qt Quick.
 - [x] DDD layers (`domain`, `application`, `infra`), with the interface apart from them.
 - [x] Interface in Portuguese and English, following the system's language.
+- [x] Settings screen.
+- [ ] A theme of its own.
 
 ### Platforms
 
@@ -49,7 +51,10 @@
 - [x] Page found in the live feed, with its outline drawn over it.
 - [x] Preview of the page as it will be stored.
 - [x] Page scanned on its own once it is still, from its sharpest frame.
-- [x] Turned page detected, so no page is scanned twice.
+- [x] Turned page detected from the turn itself; in doubt, scanned.
+- [x] Setting: compare the text of the pages, read with Tesseract (off by default).
+- [ ] Setting: compare matching points of the pages (off by default).
+- [ ] Setting: read the page numbers to find missing pages (off by default).
 - [ ] Page scanned by hand when it cannot be found.
 - [ ] Sound and vibration when a page is scanned.
 - [ ] Setting: a button to scan each page instead.
